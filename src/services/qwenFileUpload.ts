@@ -215,7 +215,7 @@ interface ParseStatusResponse {
   status: 'running' | 'success' | 'failed';
 }
 
-async function pollParseStatus(email: string, fileId: string, maxWaitMs = 5_000): Promise<void> {
+async function pollParseStatus(email: string, fileId: string, maxWaitMs = 30_000): Promise<void> {
   const url = `${QWEN_API_BASE}/api/v2/files/parse/status`;
   const startTime = Date.now();
   const pollInterval = 1_000;
@@ -282,6 +282,9 @@ async function uploadFileContent(
 
   // Step 1: Get STS credentials
   const sts = await getstsToken(email, fileName, fileSize, filetype);
+  if (!sts || typeof sts.file_path === 'undefined') {
+    throw new Error(`Failed to get a valid STS token from Qwen. Response: ${JSON.stringify(sts)}`);
+  }
   logStore.log(
     'debug',
     'upload',
